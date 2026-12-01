@@ -58,7 +58,7 @@ npx notti ota keys generate --out notti-live-updates.private.pem
         "react-native-notti-ota",
         {
           "appId": "9c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e5f",
-          "baseUrl": "https://app.zeepnotti.app",
+          "baseUrl": "https://app.notti.dev",
           "clientKey": "your-client-key",
           "channel": "production",
           "runtimeVersion": "1.4.0",
