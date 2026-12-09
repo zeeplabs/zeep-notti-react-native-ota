@@ -28,6 +28,10 @@ Ship JavaScript and asset fixes to your React Native app without a store release
 
 Beta (0.x). The API may change between minor versions. Both packages are released together with the same version number.
 
+## Documentation
+
+The [Live updates guide](https://docs.notti.dev/en/guides/live-updates/) on docs.notti.dev covers the concepts, the quick start, the SDK reference, the CLI, plans and limits, and troubleshooting. The CLI is [`notti-cli`](https://github.com/zeeplabs/zeep-notti-cli).
+
 ## Quick start
 
 **1. Install the SDK.**
