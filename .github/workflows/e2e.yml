@@ -8,7 +8,10 @@ name: E2E
 # self-hosted macOS runner with Docker (label `macos-docker`): hosted macOS
 # runners have no Docker for the stack. The iOS jobs only run when the
 # repository variable E2E_IOS_ENABLED is 'true', so they never sit queued
-# waiting for a runner that does not exist.
+# waiting for a runner that does not exist. The Android jobs run on a manual
+# dispatch, or nightly only when the repository variable E2E_NIGHTLY_ENABLED is
+# 'true': without the secret above they fail at the checkout of the private
+# repositories every night, so they stay off until it exists.
 on:
   schedule:
     - cron: '0 5 * * *'
@@ -23,6 +26,7 @@ env:
 
 jobs:
   android:
+    if: github.event_name == 'workflow_dispatch' || vars.E2E_NIGHTLY_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:

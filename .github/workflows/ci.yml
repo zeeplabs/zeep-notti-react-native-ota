@@ -36,9 +36,16 @@ jobs:
       - name: Install example-bare-083
         working-directory: example-bare-083
         run: pnpm install --ignore-workspace --frozen-lockfile
+      # Robolectric downloads its Android runtime jars from Maven Central while the tests run; shared runner
+      # addresses get 429 from it. Cache them, and retry only on a network failure.
+      - name: Cache the Robolectric runtime jars
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('packages/react-native-notti-ota/android/build.gradle') }}
       - name: Run Android native unit tests
         working-directory: example-bare-083/android
-        run: ./gradlew :react-native-notti-ota:testDebugUnitTest --console=plain
+        run: ${{ github.workspace }}/.github/scripts/retry-on-network-failure.sh ./gradlew :react-native-notti-ota:testDebugUnitTest --console=plain
 
   ios-unit:
     runs-on: macos-latest
@@ -54,13 +61,26 @@ jobs:
           pnpm install --ignore-workspace --frozen-lockfile
           bundle install
           bundle exec pod install --project-directory=ios
+      # The simulator name is not fixed: the runner image decides which iPhone models exist, and a fixed name
+      # ("iPhone 17") failed with "Unable to find a device" on an image that did not have it.
+      - name: Pick an available iPhone simulator
+        id: simulator
+        run: |
+          device=$(xcrun simctl list devices available | grep -E '^ +iPhone ' | grep -vE 'SE|Plus|Pro Max' | tail -1 | sed -E 's/^ +//; s/ \(.*//')
+          if [ -z "$device" ]; then
+            echo "::error::No iPhone simulator is available on this runner image"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          echo "Using the simulator: $device"
+          echo "device=$device" >> "$GITHUB_OUTPUT"
       - name: Run iOS native unit tests
         run: |
           set -o pipefail
           xcodebuild test \
             -workspace example-bare-083/ios/NottiOtaBare083.xcworkspace \
             -scheme NottiOta-Unit-Tests \
-            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -destination "platform=iOS Simulator,name=${{ steps.simulator.outputs.device }}" \
             CODE_SIGNING_ALLOWED=NO
 
   # Release builds of every example (design risk R13): on pull requests to main
@@ -86,7 +106,7 @@ jobs:
           JAVA_OPTS: '-XX:MaxHeapSize=6g'
         run: |
           pnpm install --ignore-workspace --frozen-lockfile
-          pnpm build:android
+          ${{ github.workspace }}/.github/scripts/retry-on-network-failure.sh pnpm build:android
 
   examples-ios:
     if: github.event_name != 'push'
