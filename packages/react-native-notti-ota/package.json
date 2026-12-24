@@ -62,8 +62,8 @@
     }
   },
   "devDependencies": {
-    "@expo/config-plugins": "^55.0.12",
-    "@types/node": "^22.20.7"
+    "@expo/config-plugins": "^59.0.3",
+    "@types/node": "^26.6.12"
   },
   "scripts": {
     "build": "del-cli lib plugin/build && bob build && tsc -p plugin/tsconfig.json",
